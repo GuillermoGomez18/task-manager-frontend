@@ -2,7 +2,6 @@ services:
   - type: web
     name: task-manager-frontend-memogomez-
     runtime: static
-    rootDir: task-manager-frontend
     buildCommand: >-
       corepack enable &&
       pnpm install --frozen-lockfile &&

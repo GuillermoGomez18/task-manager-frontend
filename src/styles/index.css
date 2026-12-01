@@ -556,10 +556,9 @@ p-navigation-bar {
  background: #eef5fb;
 }
 @media (max-width: 720px) {
- .app-navigation-bar,
- .session-summary {
- align-items: stretch;
- +-----------------
- flex-direction: column;
- }
+  .app-navigation-bar,
+  .session-summary {
+    align-items: stretch;
+    flex-direction: column;
+  }
 }

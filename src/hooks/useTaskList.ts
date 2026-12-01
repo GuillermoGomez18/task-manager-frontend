@@ -78,7 +78,7 @@ export function useTaskList(
  sortBy,
  order,
  },
- accessToken,
+ accessToken as string,
  controller.signal,
  );
  setState({

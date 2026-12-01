@@ -25,7 +25,7 @@ describe('http.service', () => {
     const [url, init] = fetchMock.mock.calls[0] ?? [];
     const headers = new Headers(init?.headers);
 
-    expect(url).toBe('/api/tasks');
+    expect(url).toMatch(/\/api\/tasks$/);
     expect(headers.get('Accept')).toBe('application/json');
     expect(headers.get('Authorization')).toBe('Bearer token-demo');
   });

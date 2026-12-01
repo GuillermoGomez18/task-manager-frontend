@@ -9,6 +9,7 @@ import {
 } from '../utils/task-validation';
 interface TaskItemProps {
  task: Task;
+ canDelete: boolean;
  onToggleStatus: (task: Task) => Promise<boolean>;
  onEditTask: (
  task: Task,
@@ -18,6 +19,7 @@ interface TaskItemProps {
 }
 export function TaskItem({
  task,
+ canDelete,
  onToggleStatus,
  onEditTask,
  onDeleteTask,
@@ -67,7 +69,7 @@ export function TaskItem({
  await onToggleStatus(task);
  setIsBusy(false);
  }
-async function handleDelete(): Promise<void> {
+ async function handleDelete(): Promise<void> {
  setIsBusy(true);
  await onDeleteTask(task);
  setIsBusy(false);
@@ -102,7 +104,7 @@ async function handleDelete(): Promise<void> {
  autoFocus
  />
  {error && (
-  <p className="field-error" role="alert">
+ <p className="field-error" role="alert">
  {error}
  </p>
  )}
@@ -139,7 +141,7 @@ async function handleDelete(): Promise<void> {
  <div
  className="task-item__actions"
  role="group"
-aria-label={`Acciones para ${task.title}`}
+ aria-label={`Acciones para ${task.title}`}
  >
  <Link
  className="button-link button-link--secondary"
@@ -163,6 +165,7 @@ aria-label={`Acciones para ${task.title}`}
  >
  Editar
  </button>
+ {canDelete && (
  <button
  type="button"
  className="button-danger"
@@ -171,6 +174,7 @@ aria-label={`Acciones para ${task.title}`}
  >
  Eliminar
  </button>
+ )}
  </div>
  </article>
  );

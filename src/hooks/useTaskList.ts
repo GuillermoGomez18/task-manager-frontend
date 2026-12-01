@@ -6,7 +6,7 @@ import {
 import type {
  PageMeta,
  TaskListQuery,
-} from '../models/api.types.ts';
+} from '../models/api.types';
 import type { RequestStatus } from '../models/request-status.type';
 import type { Task } from '../models/task.interface';
 import {
@@ -30,6 +30,7 @@ const EMPTY_META: PageMeta = {
 };
 export function useTaskList(
  query: TaskListQuery,
+ accessToken: string | null,
 ) {
  const {
  page,
@@ -42,20 +43,24 @@ export function useTaskList(
  const [state, setState] =
  useState<TaskListState>({
  tasks: [],
- meta: {
- ...EMPTY_META,
- page,
- limit,
- },
+ meta: { ...EMPTY_META, page, limit },
  status: 'idle',
  errorMessage: '',
  });
- const [reloadKey, setReloadKey] =
- useState(0);
+ const [reloadKey, setReloadKey] = useState(0);
  const reload = useCallback(() => {
  setReloadKey((current) => current + 1);
  }, []);
  useEffect(() => {
+ if (!accessToken) {
+ setState({
+ tasks: [],
+ meta: { ...EMPTY_META, page, limit },
+ status: 'idle',
+ errorMessage: '',
+ });
+ return;
+ }
  const controller = new AbortController();
  async function load(): Promise<void> {
  setState((current) => ({
@@ -64,14 +69,18 @@ export function useTaskList(
  errorMessage: '',
  }));
  try {
- const response = await listTasks({
+ const response = await listTasks(
+ {
  page,
  limit,
  search,
  status: statusFilter,
  sortBy,
  order,
- }, controller.signal);
+ },
+ accessToken,
+ controller.signal,
+ );
  setState({
  tasks: response.data,
  meta: response.meta,
@@ -87,22 +96,16 @@ export function useTaskList(
  }
  setState({
  tasks: [],
- meta: {
- ...EMPTY_META,
- page,
- limit,
- },
+ meta: { ...EMPTY_META, page, limit },
  status: 'error',
- errorMessage:
- getHttpErrorMessage(error),
+ errorMessage: getHttpErrorMessage(error),
  });
  }
  }
  void load();
- return () => {
- controller.abort();
- };
+ return () => controller.abort();
  }, [
+ accessToken,
  page,
  limit,
  search,
@@ -111,8 +114,5 @@ export function useTaskList(
  order,
  reloadKey,
  ]);
- return {
- ...state,
- reload,
- };
+ return { ...state, reload };
 }
